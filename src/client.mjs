@@ -317,6 +317,21 @@ export class PredictedClient {
       } catch (err) {
         consecutiveFailures += 1;
         if (isSizeOrVolumeCapError(err.status, err.message)) {
+          const isMinuteVolCap =
+            String(err.rawText || err.message).includes('volume_cap') &&
+            String(err.rawText || err.message).includes('"max_qty":"0"');
+          if (isMinuteVolCap) {
+            this.logger.warn(
+              `[order] 1-minute volume_cap reached on ${symbol} (filled=${filledChunks}); yielding until next minute window`,
+            );
+            return {
+              ok: filledChunks > 0,
+              ordersPlaced,
+              filledChunks,
+              haltedByError: filledChunks === 0,
+              reason: 'minute_volume_cap',
+            };
+          }
           chunkNotionalCap *= 0.5;
           this.logger.warn(
             `[order] ${err.status} cap error on ${symbol}, halving chunk -> $${chunkNotionalCap.toFixed(0)} (${err.rawText || err.message})`,

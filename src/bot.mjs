@@ -110,7 +110,7 @@ export class TradingBot {
   }
 
   async getMarketSnapshot() {
-    const cached = tryReadCachedMarketSnapshot(this.marketCacheFile, 55_000);
+    const cached = tryReadCachedMarketSnapshot(this.marketCacheFile, 180_000);
     if (cached) return cached;
     return fetchFullMarketSnapshot({ includeSpotOhlc: this.profile.assetMode === 'spot' });
   }
@@ -320,6 +320,7 @@ export class TradingBot {
     // 6) Strategy decision
     const decision = decideAction(this.profile, market, {
       nowDate,
+      equity,
       openPositions: cryptoPos,
       dayRet,
       stage: this.state.stage,

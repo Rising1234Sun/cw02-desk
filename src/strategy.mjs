@@ -13,7 +13,7 @@ export const PROFILES = {
     daySl: -0.05,
     entryStartUtc: 0,
     entryEndUtc: 21,
-    minDayVolUsd: 5_000_000,
+    minDayVolUsd: 18_000_000,
     minR24: 0.015,
   },
   C2: {
@@ -31,7 +31,7 @@ export const PROFILES = {
     trailFloor: 0.035,
     entryStartUtc: 0,
     entryEndUtc: 21,
-    minDayVolUsd: 5_000_000,
+    minDayVolUsd: 18_000_000,
     minR24: 0.015,
   },
   C3: {
@@ -46,7 +46,7 @@ export const PROFILES = {
     daySl: -0.045,
     entryStartUtc: 0,
     entryEndUtc: 21,
-    minDayVolUsd: 5_000_000,
+    minDayVolUsd: 18_000_000,
   },
   C4: {
     id: 'C4',
@@ -60,7 +60,7 @@ export const PROFILES = {
     daySl: -0.05,
     entryStartUtc: 4,
     entryEndUtc: 15,
-    minDayVolUsd: 5_000_000,
+    minDayVolUsd: 18_000_000,
   },
   C5: {
     id: 'C5',
@@ -74,7 +74,7 @@ export const PROFILES = {
     daySl: -0.05,
     entryStartUtc: 0,
     entryEndUtc: 21,
-    minDayVolUsd: 10_000_000,
+    minDayVolUsd: 18_000_000,
   },
   C6: {
     id: 'C6',
@@ -88,7 +88,7 @@ export const PROFILES = {
     daySl: -0.05,
     entryStartUtc: 0,
     entryEndUtc: 21,
-    minDayVolUsd: 10_000_000,
+    minDayVolUsd: 18_000_000,
   },
   C7: {
     id: 'C7',
@@ -102,8 +102,8 @@ export const PROFILES = {
     daySl: -0.042,
     entryStartUtc: 0,
     entryEndUtc: 21,
-    minDayVolUsd: 5_000_000,
-    minSpread12h: 0.032,
+    minDayVolUsd: 18_000_000,
+    minSpread12h: 0.022,
   },
   C8: {
     id: 'C8',
@@ -117,7 +117,7 @@ export const PROFILES = {
     daySl: -0.035,
     entryStartUtc: 0,
     entryEndUtc: 21,
-    minDayVolUsd: 5_000_000,
+    minDayVolUsd: 18_000_000,
   },
   C9: {
     id: 'C9',
@@ -148,7 +148,7 @@ export const PROFILES = {
     daySl: -0.025,
     entryStartUtc: 0,
     entryEndUtc: 21,
-    minDayVolUsd: 5_000_000,
+    minDayVolUsd: 18_000_000,
   },
 };
 
@@ -225,6 +225,22 @@ export function decideAction(profile, market, ctx) {
         legs: [{ symbol: pos.symbol, side, leverage: profile.fullLev }],
         reason: `probe_confirmed_scale (dayRet=${(dayRet * 100).toFixed(2)}% >= ${(profile.scaleTrigger * 100).toFixed(2)}%)`,
       };
+    }
+
+    // Resume partial entry top-up across 1-minute volume_cap windows if filled < 82% of target leverage
+    const equity = Number(ctx.equity ?? 0);
+    if (equity > 0 && openPositions.length === 1 && dayRet > -0.015 && dayRet < profile.dayTp * 0.65) {
+      const pos = openPositions[0];
+      const refPx = market.priceMap?.get(pos.symbol) || pos.markPrice || pos.avgCost || 0;
+      const curLev = refPx > 0 ? (pos.absQty * refPx) / equity : 0;
+      const desiredLev = stage === 1 && profile.scaleTrigger != null ? profile.probeLev : profile.fullLev;
+      if (curLev > 0 && curLev < desiredLev * 0.82 && !blockedSymbols.has(pos.symbol)) {
+        return {
+          action: 'SCALE',
+          legs: [{ symbol: pos.symbol, side: pos.signedQty > 0 ? 1 : -1, leverage: desiredLev }],
+          reason: `topup_partial_fill (cur=${curLev.toFixed(2)}x < target=${desiredLev.toFixed(2)}x)`,
+        };
+      }
     }
 
     return { action: 'HOLD', legs: [], reason: 'hold_open_perp' };

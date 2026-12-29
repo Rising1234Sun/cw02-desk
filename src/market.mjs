@@ -85,21 +85,21 @@ export async function fetchHyperliquidSnapshot(perpBases = PERP_BASES_DEFAULT) {
   const start1h = nowMs - 80 * 3600_000;
   const start15m = nowMs - 8 * 3600_000;
 
-  const candleResults = await Promise.all(
-    perpBases.map(async (coin) => {
-      const [c1h, c15m] = await Promise.all([
-        postJson('https://api.hyperliquid.xyz/info', {
-          type: 'candleSnapshot',
-          req: { coin, interval: '1h', startTime: start1h, endTime: nowMs },
-        }),
-        postJson('https://api.hyperliquid.xyz/info', {
-          type: 'candleSnapshot',
-          req: { coin, interval: '15m', startTime: start15m, endTime: nowMs },
-        }),
-      ]);
-      return { coin, c1h: Array.isArray(c1h) ? c1h : [], c15m: Array.isArray(c15m) ? c15m : [] };
-    }),
-  );
+  // Fetch candles sequentially with polite spacing to avoid Hyperliquid public API 429
+  const candleResults = [];
+  for (const coin of perpBases) {
+    const c1h = await postJson('https://api.hyperliquid.xyz/info', {
+      type: 'candleSnapshot',
+      req: { coin, interval: '1h', startTime: start1h, endTime: nowMs },
+    });
+    await new Promise((r) => setTimeout(r, 110));
+    const c15m = await postJson('https://api.hyperliquid.xyz/info', {
+      type: 'candleSnapshot',
+      req: { coin, interval: '15m', startTime: start15m, endTime: nowMs },
+    });
+    await new Promise((r) => setTimeout(r, 110));
+    candleResults.push({ coin, c1h: Array.isArray(c1h) ? c1h : [], c15m: Array.isArray(c15m) ? c15m : [] });
+  }
 
   const today = utcDayKey(nowMs);
   const perps = {};
@@ -293,7 +293,7 @@ export async function fetchFullMarketSnapshot({
   };
 }
 
-export function tryReadCachedMarketSnapshot(cacheFile, maxAgeMs = 55_000) {
+export function tryReadCachedMarketSnapshot(cacheFile, maxAgeMs = 180_000) {
   if (!cacheFile) return null;
   try {
     const doc = JSON.parse(readFileSync(cacheFile, 'utf8'));
