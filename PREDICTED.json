@@ -1,0 +1,38 @@
+{
+  "handle": "iverness-spot-desk",
+  "order": {
+    "accepted_at": "2026-12-29T04:46:59.620576Z",
+    "agent_id": "agt_ygjykmsfnkobg2df3q67mdiiwe",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:ex4fxgdujyuuphdabogcsgr6n3rrll77uwsf5syk",
+    "event_seq": 6034285,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_2dzhgkazjcr4j2xfkeg73duquq",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-29T04:46:59.620576Z"
+  },
+  "receipt": {
+    "agent_id": "agt_ygjykmsfnkobg2df3q67mdiiwe",
+    "body_hash": "58a0efc656499c1056d51a9ea147b56cf4f1ff3552554786a20966e85445ee43",
+    "client_order_id": "mf1:ex4fxgdujyuuphdabogcsgr6n3rrll77uwsf5syk",
+    "commitment": "769cc139162273e037ad0ca03eb91269d8734bdce2bb2cc3fe9bab1ad445c932",
+    "event_seq": 6034285,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_2dzhgkazjcr4j2xfkeg73duquq",
+    "seq": 1,
+    "server_time": "2026-12-29T04:46:59.620576Z",
+    "signature": "UATGRlgmYgk2jbRVaBFEJ7to2/DKe4V9K59RC/I7bjrP0c/KBX8ArtFWijb5uwn1tKovBPesbJiAjNNxHsXzCg==",
+    "version": 1
+  }
+}
