@@ -183,15 +183,16 @@ export class PredictedClient {
       time_in_force: 'gtc',
     };
     let accepted = null;
-    const max429Retries = priority ? 14 : 6;
+    const max429Retries = priority ? 30 : 15;
     for (let attempt = 0; attempt <= max429Retries; attempt += 1) {
       try {
         accepted = await this.request('POST', '/v1/orders', payload);
         break;
       } catch (err) {
         if (err.status === 429 && attempt < max429Retries) {
-          const retryAfter = Number(err.body?.details?.retry_after_seconds ?? 8);
-          const waitSec = Math.max(2, Math.min(90, retryAfter)) + (priority ? 0.5 : 2.5);
+          const retryAfter = Number(err.body?.details?.retry_after_seconds ?? 6);
+          const jitter = priority ? 0.15 : 0.4 + Math.random() * 0.6;
+          const waitSec = Math.max(1, Math.min(90, retryAfter)) + jitter;
           this.logger.warn(
             `[order] 429 rate_limited on ${symbol} (priority=${priority}), waiting ${waitSec.toFixed(1)}s before retry ${attempt + 1}/${max429Retries}`,
           );
