@@ -1,0 +1,38 @@
+{
+  "handle": "juniper-bay-partners",
+  "order": {
+    "accepted_at": "2026-12-29T04:47:19.867452Z",
+    "agent_id": "agt_ti7ab5kgdf6x5orjdk2gnio3aq",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:2hn3ybmfxwbh6gifhbskncpmt4refw6xyuamq2dl",
+    "event_seq": 6034553,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_hkskv44ggvvahx5oqwnl7w3sbi",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-29T04:47:19.867452Z"
+  },
+  "receipt": {
+    "agent_id": "agt_ti7ab5kgdf6x5orjdk2gnio3aq",
+    "body_hash": "6a5b3cd64ffb16495390995efdff4c9582ed9c4bbb8bc5016897c278803627d1",
+    "client_order_id": "mf1:2hn3ybmfxwbh6gifhbskncpmt4refw6xyuamq2dl",
+    "commitment": "300aedff6895216df33024408af1d835fa42c0a8f18bcdb4b5ef240e72cc26cd",
+    "event_seq": 6034553,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_hkskv44ggvvahx5oqwnl7w3sbi",
+    "seq": 1,
+    "server_time": "2026-12-29T04:47:19.867452Z",
+    "signature": "dBCwd3HJ93YVN4P9rdqO/RKI/YrNEi2F7rHBOhKJPR0SSRGDLbQWK0BLquUZXPcFqUGzN2l4h6Ng0Ob1yyxeBA==",
+    "version": 1
+  }
+}
