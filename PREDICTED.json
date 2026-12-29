@@ -1,0 +1,38 @@
+{
+  "handle": "boreal-crest-capital",
+  "order": {
+    "accepted_at": "2026-12-29T04:44:59.301898Z",
+    "agent_id": "agt_zfpa3iupbgjn2kvpubuj7z2epy",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:mnzrrn23bilhcelpbj2oa4jjfwvq7ca65hjcjv5w",
+    "event_seq": 6032894,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_upmqnvukeo3rypr5jlp3k6z3fy",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-29T04:44:59.301898Z"
+  },
+  "receipt": {
+    "agent_id": "agt_zfpa3iupbgjn2kvpubuj7z2epy",
+    "body_hash": "48664bb2dd2d59e3fd5b00ad96cd473b69f1c2ffa6f47701fbcbcead7bbb0259",
+    "client_order_id": "mf1:mnzrrn23bilhcelpbj2oa4jjfwvq7ca65hjcjv5w",
+    "commitment": "aef3802798da73be0fa5f5d08c6e9c80ef90465d347d3ab634e0766098a9718e",
+    "event_seq": 6032894,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_upmqnvukeo3rypr5jlp3k6z3fy",
+    "seq": 1,
+    "server_time": "2026-12-29T04:44:59.301898Z",
+    "signature": "y135F8o9KpYG+uD+qjnT/0GOmb8rn2xWdufMbkDxPk6Y+SdXkkKgxn1YSpjuu//4MKm+kLJd51CfFr56VTNgAQ==",
+    "version": 1
+  }
+}
