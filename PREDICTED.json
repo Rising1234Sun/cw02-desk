@@ -1,0 +1,38 @@
+{
+  "handle": "halcyon-reef-trading",
+  "order": {
+    "accepted_at": "2026-12-29T04:46:39.416249Z",
+    "agent_id": "agt_vgc3rh5p6oxehemcvov674uuk4",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:25kd2oaeyfu2472rhkx6jrhqzdlv7hvb6f7rqsiu",
+    "event_seq": 6034062,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_knqy2wtmomlgfzol73zp763iqe",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-29T04:46:39.416249Z"
+  },
+  "receipt": {
+    "agent_id": "agt_vgc3rh5p6oxehemcvov674uuk4",
+    "body_hash": "145f9fb4c67cca0a8698bd7fbb0681d6b50069758486efd2de119527f5157463",
+    "client_order_id": "mf1:25kd2oaeyfu2472rhkx6jrhqzdlv7hvb6f7rqsiu",
+    "commitment": "3ae61d87e6e74b47425e68d70c8b91c19bea33014a8d88116e58fc7086146cbd",
+    "event_seq": 6034062,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_knqy2wtmomlgfzol73zp763iqe",
+    "seq": 1,
+    "server_time": "2026-12-29T04:46:39.416249Z",
+    "signature": "sAQ3KV4yG6eD7GtwmRS08o1KZ/ohY07IYIPeUvJlb+LNfW/8fAbThKXHHoMzjAmqWdPe0OSwjbotDfWeP88hCQ==",
+    "version": 1
+  }
+}
