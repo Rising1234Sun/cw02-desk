@@ -1,0 +1,38 @@
+{
+  "handle": "garrick-point-desk",
+  "order": {
+    "accepted_at": "2026-12-29T04:46:29.406217Z",
+    "agent_id": "agt_im6dtt6cyb4zqh7lj4vhxswvce",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:7hyogs4z47hawju6djkbpczizx47cx63gmibbafs",
+    "event_seq": 6033965,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_unz7uthymrhphxz3f7pl5bnawu",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-29T04:46:29.406217Z"
+  },
+  "receipt": {
+    "agent_id": "agt_im6dtt6cyb4zqh7lj4vhxswvce",
+    "body_hash": "47e5b92c6d2ef5628b4dc96d8539d087f5b6cd77585d2d3ac4f375a6d92c5226",
+    "client_order_id": "mf1:7hyogs4z47hawju6djkbpczizx47cx63gmibbafs",
+    "commitment": "63760fd67873259f277fdaa6c7814719d4ae2a1d123daa36ddd1fdfd4051f259",
+    "event_seq": 6033965,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_unz7uthymrhphxz3f7pl5bnawu",
+    "seq": 1,
+    "server_time": "2026-12-29T04:46:29.406217Z",
+    "signature": "BbRwmPYBuRhPd3KsOi0j2MYmbej3SbVp3wl5nBtozjUJ0s9IAvTiRE8nD6GLEJy84DfiFIv99RZy83QFG+pxAA==",
+    "version": 1
+  }
+}
