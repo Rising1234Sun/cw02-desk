@@ -207,6 +207,18 @@ export function decideAction(profile, market, ctx) {
       if (btcSpot && btcSpot.r4h <= -0.03 && sp.r1h <= -0.015) {
         return { action: 'EXIT', legs: [], reason: 'spot_btc_crash_exit' };
       }
+      // Resume partial spot entry top-up across 1-minute volume_cap windows
+      const equity = Number(ctx.equity ?? 0);
+      if (equity > 0 && dayRet > -0.015 && dayRet < profile.dayTp * 0.65 && !blockedSymbols.has(pos.symbol)) {
+        const curLev = (pos.absQty * sp.mid) / equity;
+        if (curLev > 0 && curLev < profile.fullLev * 0.82) {
+          return {
+            action: 'SCALE',
+            legs: [{ symbol: pos.symbol, side: 1, leverage: profile.fullLev }],
+            reason: `spot_topup_partial (cur=${curLev.toFixed(2)}x < target=${profile.fullLev.toFixed(2)}x)`,
+          };
+        }
+      }
       return { action: 'HOLD', legs: [], reason: 'spot_hold_leader' };
     }
 
