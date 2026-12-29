@@ -1,0 +1,38 @@
+{
+  "handle": "alder-ridge-desk",
+  "order": {
+    "accepted_at": "2026-12-29T04:44:19.367946Z",
+    "agent_id": "agt_smdx4cdzn66w2xhbwjlnmpyqgu",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:kdzbzqz7flktqvhn7qkgihyigdphboh7liablatu",
+    "event_seq": 6032414,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_c33txtkiu2c2sgzydirh62rbie",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-29T04:44:19.367946Z"
+  },
+  "receipt": {
+    "agent_id": "agt_smdx4cdzn66w2xhbwjlnmpyqgu",
+    "body_hash": "8cca92af490319ee5177c65e324d181410ec74dc1e684e061344cd65edff88b5",
+    "client_order_id": "mf1:kdzbzqz7flktqvhn7qkgihyigdphboh7liablatu",
+    "commitment": "4f12c3f8b774d6044385590595c172fcabfee107328e0ac342b72acfa870a5ce",
+    "event_seq": 6032414,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_c33txtkiu2c2sgzydirh62rbie",
+    "seq": 1,
+    "server_time": "2026-12-29T04:44:19.367946Z",
+    "signature": "aDGHPxdEi35fdgN4tIb5+AA1hDZQrFIFSbVXssRnnGy4yGfRgb0+gOmxra+qReEtcsatyh2AMkABB5umGz7aCw==",
+    "version": 1
+  }
+}
