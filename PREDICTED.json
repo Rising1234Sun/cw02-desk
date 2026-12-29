@@ -1,0 +1,38 @@
+{
+  "handle": "devonshire-digital",
+  "order": {
+    "accepted_at": "2026-12-29T04:45:39.52759Z",
+    "agent_id": "agt_kpamezquqcodlnehelcxcywh7u",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:xucgudmsnljavx5nt46ee7bbvzbnogr7kv5fovoq",
+    "event_seq": 6033365,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_qy3iiqwdygcasw5zaiehvwzsbu",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-29T04:45:39.52759Z"
+  },
+  "receipt": {
+    "agent_id": "agt_kpamezquqcodlnehelcxcywh7u",
+    "body_hash": "fd431825e2f3544b94a633a88c5ba0439ebcd7611ef21304be29c33e573f593e",
+    "client_order_id": "mf1:xucgudmsnljavx5nt46ee7bbvzbnogr7kv5fovoq",
+    "commitment": "4e602fe6f31fc52059eb299f6ac32183bd0bd783f01cf7eefa51c92c350dfb41",
+    "event_seq": 6033365,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_qy3iiqwdygcasw5zaiehvwzsbu",
+    "seq": 1,
+    "server_time": "2026-12-29T04:45:39.527590Z",
+    "signature": "a6Q996/ZO9uBeulR8lJq5Y+eYZL2MHsQ4/bjQ2980eF5+03Sbn6KImXy28eOb3gXpH/R5H7KIgNb06AmpMe4Dw==",
+    "version": 1
+  }
+}
