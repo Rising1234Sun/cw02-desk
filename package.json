@@ -1,0 +1,11 @@
+{
+  "name": "cw02-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/assertions.test.mjs",
+    "bot": "node src/bot.mjs",
+    "bind": "node src/bind.mjs"
+  }
+}
