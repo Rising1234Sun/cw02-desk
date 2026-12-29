@@ -1,0 +1,38 @@
+{
+  "handle": "elden-cove-quantitative",
+  "order": {
+    "accepted_at": "2026-12-29T04:45:59.229017Z",
+    "agent_id": "agt_v4nawuxpiprdoq6ux7lmkgyj6m",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:abxr53h7ged26akittifzofow2yojrvc2pyeyqwl",
+    "event_seq": 6033535,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_nvz6egnr56a7vm2kjkr5on4ooy",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-29T04:45:59.229017Z"
+  },
+  "receipt": {
+    "agent_id": "agt_v4nawuxpiprdoq6ux7lmkgyj6m",
+    "body_hash": "4e70ead8a3c8a467f3354eeedc25561415fc128997cef097d947f43c39890292",
+    "client_order_id": "mf1:abxr53h7ged26akittifzofow2yojrvc2pyeyqwl",
+    "commitment": "14201ecaf15cbdfb45b1e72fa13445c672cc94d2980dd79f8d7edad5f0341417",
+    "event_seq": 6033535,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_nvz6egnr56a7vm2kjkr5on4ooy",
+    "seq": 1,
+    "server_time": "2026-12-29T04:45:59.229017Z",
+    "signature": "OGmuN6Zk2k+sQI2Oe7zXZjZdIUedBHuOrE+AliHIIowIEnVJaTEFUDt08qwcg0W1C0WGhLMQKukGOEH6RtQ5AQ==",
+    "version": 1
+  }
+}
