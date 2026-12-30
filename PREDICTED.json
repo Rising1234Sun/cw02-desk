@@ -1,0 +1,38 @@
+{
+  "handle": "oakhaven-ridge-partners",
+  "order": {
+    "accepted_at": "2026-12-30T23:10:30.353556Z",
+    "agent_id": "agt_tffcf6gnp3jolshiufonaic7lq",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:uldovrmbakji7fapulb77nvpzntoctwzn7g5mx2p",
+    "event_seq": 8798921,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_qynnnuah6uayleu55a56btwtsm",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-30T23:10:30.353556Z"
+  },
+  "receipt": {
+    "agent_id": "agt_tffcf6gnp3jolshiufonaic7lq",
+    "body_hash": "6f601ec00c0aa58f9378541600c9468102a4452e92b8b7fd987bbb8ab07cad14",
+    "client_order_id": "mf1:uldovrmbakji7fapulb77nvpzntoctwzn7g5mx2p",
+    "commitment": "c3ce3f4acb00f6842d4ca27b7ce004b789c8c86bf3af130c9a9a9ac67dec25ad",
+    "event_seq": 8798921,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_qynnnuah6uayleu55a56btwtsm",
+    "seq": 1,
+    "server_time": "2026-12-30T23:10:30.353556Z",
+    "signature": "P+dvRCaG633tz+BFSixo5jLEt3unR87n6UafSCn5vb6EgEwt9W/vTlVXM1OAmGun5fXu3BzxZfeQ6Hne68FjAA==",
+    "version": 1
+  }
+}
