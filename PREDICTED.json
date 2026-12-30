@@ -1,0 +1,38 @@
+{
+  "handle": "northwind-horizon-trading",
+  "order": {
+    "accepted_at": "2026-12-30T23:10:28.79459Z",
+    "agent_id": "agt_uxnulrgc5ywf53d5lalxabnvu4",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:wt6xxdldtzrczyhwlhhuxytalqyu5hyjpu3ryvic",
+    "event_seq": 8798901,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_qld34vbrgkzxt3faan4coxd3me",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-30T23:10:28.79459Z"
+  },
+  "receipt": {
+    "agent_id": "agt_uxnulrgc5ywf53d5lalxabnvu4",
+    "body_hash": "3ad961d2ccb2322f80f3e4f3ddb65140a7b35920121aa8c56cb1497e9d1bf74e",
+    "client_order_id": "mf1:wt6xxdldtzrczyhwlhhuxytalqyu5hyjpu3ryvic",
+    "commitment": "64c0c9c14d5d86e149bcb94e1f40fd8c3857404dde550ba28f1265173a1f4b23",
+    "event_seq": 8798901,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_qld34vbrgkzxt3faan4coxd3me",
+    "seq": 1,
+    "server_time": "2026-12-30T23:10:28.794590Z",
+    "signature": "qAYten2v6Bxjg2EQ2wqEZiRJRYtRRO0B19mj/34TpJlgy1pPNiMQtm7A0cz+1efrP9NzbYffJQI/6wSriyF7CA==",
+    "version": 1
+  }
+}
