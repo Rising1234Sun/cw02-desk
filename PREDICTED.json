@@ -1,0 +1,38 @@
+{
+  "handle": "mariner-crest-desk",
+  "order": {
+    "accepted_at": "2026-12-30T23:10:26.860286Z",
+    "agent_id": "agt_foppmc4yjzly42vfwqynqpa4xq",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:nofhqtj2a5fp2ridywtv6vwaox34se3yivkryqkb",
+    "event_seq": 8798876,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_kj2aj3iiqijzruce7lpkm6lvyu",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-30T23:10:26.860286Z"
+  },
+  "receipt": {
+    "agent_id": "agt_foppmc4yjzly42vfwqynqpa4xq",
+    "body_hash": "f60a27a32b07b196d1bd2069f5a8da2bd0d38cc5780cea9184b44fde369ca6e2",
+    "client_order_id": "mf1:nofhqtj2a5fp2ridywtv6vwaox34se3yivkryqkb",
+    "commitment": "8cae78a144fdef2830d8fb1af165e4e19ed5b72669f79fe6435d245860b616b9",
+    "event_seq": 8798876,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_kj2aj3iiqijzruce7lpkm6lvyu",
+    "seq": 1,
+    "server_time": "2026-12-30T23:10:26.860286Z",
+    "signature": "2dvclxPALJiaIErx1KT5UDNxLaQlKwCc4PKNvjVXZxzMwMFY5X368oU0FHm5/3WzI5f1l1tKYOaVG+1/tkKLBQ==",
+    "version": 1
+  }
+}
