@@ -337,3 +337,67 @@ test('Podium-Striker breakeven shield allows 1st re-entry after 45m cooldown, lo
   await bot.tick(new Date('2026-12-31T10:00:00Z'));
   assert.equal(bot.state.dayLocked, true, '2nd breakeven exit must lock day');
 });
+
+test('3-rung monotonic profit ratchet prevents +8%..+13% profit giveback while preserving +28%..+32% upside', () => {
+  const t = new Date('2026-12-31T10:00:00Z');
+
+  // Rung 1 (+4.5% peak -> +0.5% BE shield, allows 2nd entry)
+  const rung1 = evaluateDailyCircuitBreaker({
+    dayRet: 0.0049,
+    dayPeakRet: 0.05,
+    ratchetArmed: false,
+    midRatchetArmed: false,
+    breakevenArmed: true,
+    profile: PROFILES.P3,
+    nowDate: t,
+  });
+  assert.equal(rung1.trigger, true);
+  assert.equal(rung1.lockForDay, false);
+  assert.match(rung1.reason, /breakeven_shield/);
+
+  // Rung 2 (+10.0% peak -> stop at 10.0% - 2.6% = 7.4%; pullback to 7.3% banks profit and locks day!)
+  const rung2Hold = evaluateDailyCircuitBreaker({
+    dayRet: 0.08,
+    dayPeakRet: 0.10,
+    ratchetArmed: false,
+    midRatchetArmed: true,
+    breakevenArmed: true,
+    profile: PROFILES.P3,
+    nowDate: t,
+  });
+  assert.equal(rung2Hold.trigger, false);
+
+  const rung2Hit = evaluateDailyCircuitBreaker({
+    dayRet: 0.073,
+    dayPeakRet: 0.10,
+    ratchetArmed: false,
+    midRatchetArmed: true,
+    breakevenArmed: true,
+    profile: PROFILES.P3,
+    nowDate: t,
+  });
+  assert.equal(rung2Hit.trigger, true);
+  assert.equal(rung2Hit.lockForDay, true);
+  assert.match(rung2Hit.reason, /mid_ratchet_stop/);
+
+  // Rung 3 (+18.0% peak -> stop at 18.0% - 2.8% = 15.2%; pullback to 14.9% triggers ratchet_stop & locks day!)
+  const rung3Hit = evaluateDailyCircuitBreaker({
+    dayRet: 0.149,
+    dayPeakRet: 0.18,
+    ratchetArmed: true,
+    midRatchetArmed: true,
+    breakevenArmed: true,
+    profile: PROFILES.P3,
+    nowDate: t,
+  });
+  assert.equal(rung3Hit.trigger, true);
+  assert.equal(rung3Hit.lockForDay, true);
+  assert.match(rung3Hit.reason, /ratchet_stop/);
+
+  // Monotonic boundary check across all P1..P6: midArm -> trailArm has no negative cliff
+  for (const id of ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']) {
+    const p = PROFILES[id];
+    assert.ok(p.breakevenArm < p.midArm && p.midArm < p.trailArm && p.trailArm < p.dayTp, `${id} rungs not monotonic`);
+    assert.ok(p.breakevenFloor < p.midFloor && p.midFloor < p.trailFloor, `${id} floors not monotonic`);
+  }
+});

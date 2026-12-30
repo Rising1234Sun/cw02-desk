@@ -79,6 +79,7 @@ export class TradingBot {
       dayOpenEquity: Number(saved.dayOpenEquity ?? 0),
       dayPeakRet: Number(saved.dayPeakRet ?? 0),
       ratchetArmed: Boolean(saved.ratchetArmed ?? false),
+      midRatchetArmed: Boolean(saved.midRatchetArmed ?? false),
       breakevenArmed: Boolean(saved.breakevenArmed ?? false),
       entriesToday: Number(saved.entriesToday ?? 0),
       reentryNotBeforeMs: Number(saved.reentryNotBeforeMs ?? 0),
@@ -197,6 +198,7 @@ export class TradingBot {
       this.state.dayOpenEquity = equity;
       this.state.dayPeakRet = 0;
       this.state.ratchetArmed = false;
+      this.state.midRatchetArmed = false;
       this.state.breakevenArmed = false;
       this.state.entriesToday = 0;
       this.state.reentryNotBeforeMs = 0;
@@ -219,6 +221,9 @@ export class TradingBot {
     }
     if (this.profile.trailArm != null && this.state.dayPeakRet >= this.profile.trailArm) {
       this.state.ratchetArmed = true;
+    }
+    if (this.profile.midArm != null && this.state.dayPeakRet >= this.profile.midArm) {
+      this.state.midRatchetArmed = true;
     }
     if (this.profile.breakevenArm != null && this.state.dayPeakRet >= this.profile.breakevenArm) {
       this.state.breakevenArmed = true;
@@ -287,6 +292,7 @@ export class TradingBot {
       dayRet,
       dayPeakRet: this.state.dayPeakRet,
       ratchetArmed: this.state.ratchetArmed,
+      midRatchetArmed: this.state.midRatchetArmed,
       breakevenArmed: this.state.breakevenArmed,
       profile: this.profile,
       nowDate,
@@ -316,6 +322,7 @@ export class TradingBot {
           this.state.stage = 0;
           this.state.spotPeakPrice = 0;
           this.state.breakevenArmed = false;
+          this.state.midRatchetArmed = false;
           this.state.ratchetArmed = false;
           this.state.dayPeakRet = Math.max(0, dayRet);
           this.state.reentryNotBeforeMs = nowMs + 45 * 60_000;
