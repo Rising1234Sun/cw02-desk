@@ -1,0 +1,38 @@
+{
+  "handle": "linden-shore-quantitative",
+  "order": {
+    "accepted_at": "2026-12-30T23:10:24.904168Z",
+    "agent_id": "agt_b5uybr7bsmr3q45wqsd6sq3s3m",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:g5f3rjklkwtlt22o2t6zy45q72xtripu5xvhx3t5",
+    "event_seq": 8798851,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_haeaffw56tdiegtglxq2rbvxyi",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-30T23:10:24.904168Z"
+  },
+  "receipt": {
+    "agent_id": "agt_b5uybr7bsmr3q45wqsd6sq3s3m",
+    "body_hash": "de627d0e26f98a7294bce861909e81bb755ba3718eb36df5c4488d10f07fa719",
+    "client_order_id": "mf1:g5f3rjklkwtlt22o2t6zy45q72xtripu5xvhx3t5",
+    "commitment": "3005fa0208e15b9fe655e7a689ac28e0682137d3806849450430001128ec1d40",
+    "event_seq": 8798851,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_haeaffw56tdiegtglxq2rbvxyi",
+    "seq": 1,
+    "server_time": "2026-12-30T23:10:24.904168Z",
+    "signature": "M6A0u4tof7xl5dbADjj67q2X+/Ixb80Hkix/tEcrLKRNIx9UMZHf1su5v+1I2o3vrUPw3+wI5HF1oHF9zAKkCA==",
+    "version": 1
+  }
+}
