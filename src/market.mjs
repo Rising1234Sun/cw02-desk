@@ -134,6 +134,15 @@ export async function fetchHyperliquidSnapshot(perpBases = PERP_BASES_DEFAULT) {
     const volRatio = recent4v / Math.max(base48v, 1);
 
     const ema12 = closes1h.slice(-12).reduce((a, b) => a + b, 0) / Math.max(1, Math.min(12, closes1h.length));
+    const ema4 = closes1h.slice(-4).reduce((a, b) => a + b, 0) / Math.max(1, Math.min(4, closes1h.length));
+
+    const prev12Bars = c1h.length >= 13 ? c1h.slice(-13, -1) : c1h.slice(0, -1);
+    const hi12h = prev12Bars.length ? Math.max(...prev12Bars.map((b) => Number(b.h))) : 0;
+    const lo12h = prev12Bars.length ? Math.min(...prev12Bars.map((b) => Number(b.l))) : 0;
+
+    const prev4Bars = c1h.length >= 5 ? c1h.slice(-5, -1) : c1h.slice(0, -1);
+    const hi4h = prev4Bars.length ? Math.max(...prev4Bars.map((b) => Number(b.h))) : 0;
+    const lo4h = prev4Bars.length ? Math.min(...prev4Bars.map((b) => Number(b.l))) : 0;
 
     // UTC 00:00 - 04:00 opening range for EU/US breakout slot
     const orbBars = c1h.filter((b) => {
@@ -163,6 +172,11 @@ export async function fetchHyperliquidSnapshot(perpBases = PERP_BASES_DEFAULT) {
       eff12,
       volRatio,
       ema12,
+      ema4,
+      hi12h,
+      lo12h,
+      hi4h,
+      lo4h,
       orbHi,
       orbLo,
       orbReady: orbBars.length >= 4 && orbHi > orbLo && orbLo > 0,

@@ -129,6 +129,7 @@ export function evaluateDailyCircuitBreaker({
   dayRet,
   dayPeakRet,
   ratchetArmed,
+  breakevenArmed = false,
   profile,
   nowDate = new Date(),
 }) {
@@ -161,6 +162,16 @@ export function evaluateDailyCircuitBreaker({
         trigger: true,
         reason: `ratchet_stop (${(dayRet * 100).toFixed(2)}% <= ${(stopLevel * 100).toFixed(2)}%, peak ${(dayPeakRet * 100).toFixed(2)}%)`,
         lockForDay: true,
+      };
+    }
+  }
+  if (profile.breakevenArm != null && breakevenArmed && !(profile.trailArm != null && ratchetArmed)) {
+    const beFloor = profile.breakevenFloor ?? 0.004;
+    if (dayRet <= beFloor) {
+      return {
+        trigger: true,
+        reason: `breakeven_shield (${(dayRet * 100).toFixed(2)}% <= ${(beFloor * 100).toFixed(2)}%, peak ${(dayPeakRet * 100).toFixed(2)}%)`,
+        lockForDay: !profile.allowSecondEntryOnBreakeven,
       };
     }
   }

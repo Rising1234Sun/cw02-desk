@@ -79,6 +79,9 @@ export class TradingBot {
       dayOpenEquity: Number(saved.dayOpenEquity ?? 0),
       dayPeakRet: Number(saved.dayPeakRet ?? 0),
       ratchetArmed: Boolean(saved.ratchetArmed ?? false),
+      breakevenArmed: Boolean(saved.breakevenArmed ?? false),
+      entriesToday: Number(saved.entriesToday ?? 0),
+      reentryNotBeforeMs: Number(saved.reentryNotBeforeMs ?? 0),
       dayLocked: Boolean(saved.dayLocked ?? false),
       dayLockReason: saved.dayLockReason ?? '',
       cashLocked: Boolean(saved.cashLocked ?? false),
@@ -194,6 +197,9 @@ export class TradingBot {
       this.state.dayOpenEquity = equity;
       this.state.dayPeakRet = 0;
       this.state.ratchetArmed = false;
+      this.state.breakevenArmed = false;
+      this.state.entriesToday = 0;
+      this.state.reentryNotBeforeMs = 0;
       this.state.dayLocked = false;
       this.state.dayLockReason = '';
       this.state.stage = cryptoPos.length > 0 ? Math.max(1, this.state.stage) : 0;
@@ -213,6 +219,9 @@ export class TradingBot {
     }
     if (this.profile.trailArm != null && this.state.dayPeakRet >= this.profile.trailArm) {
       this.state.ratchetArmed = true;
+    }
+    if (this.profile.breakevenArm != null && this.state.dayPeakRet >= this.profile.breakevenArm) {
+      this.state.breakevenArmed = true;
     }
     if (this.profile.assetMode === 'spot' && cryptoPos.length > 0) {
       const sp = market.spots?.[cryptoPos[0].symbol];
@@ -273,23 +282,47 @@ export class TradingBot {
       return;
     }
 
-    // 4) Daily circuit breakers (SL, TP, Ratchet, 23:45 UTC cutoff)
+    // 4) Daily circuit breakers (SL, TP, Ratchet, Breakeven Shield, 23:45 UTC cutoff)
     const cb = evaluateDailyCircuitBreaker({
       dayRet,
       dayPeakRet: this.state.dayPeakRet,
       ratchetArmed: this.state.ratchetArmed,
+      breakevenArmed: this.state.breakevenArmed,
       profile: this.profile,
       nowDate,
     });
     if (cb.trigger) {
+      const shouldLockDay = cb.lockForDay || this.state.entriesToday >= 2;
       if (cryptoPos.length > 0) {
-        await this.flattenAndVerifyLock({
-          equity,
-          priceMap: market.priceMap,
-          reason: cb.reason,
-          permanent: false,
-        });
-      } else if (!this.state.dayLocked) {
+        if (shouldLockDay) {
+          await this.flattenAndVerifyLock({
+            equity,
+            priceMap: market.priceMap,
+            reason: cb.reason,
+            permanent: false,
+          });
+        } else {
+          this.logger.log(`[${this.profile.id}] BREAKEVEN EXIT triggered (cooldown 45m, entriesToday=${this.state.entriesToday}): ${cb.reason}`);
+          const res = await this.client.flattenAllPositions({
+            equity,
+            priceMap: market.priceMap,
+            nextOrderTag: this.nextOrderTag,
+          });
+          if (!res.flattened) {
+            this.logger.error(`[${this.profile.id}] BREAKEVEN flatten incomplete; will retry next tick`);
+            this.persist();
+            return;
+          }
+          this.state.stage = 0;
+          this.state.spotPeakPrice = 0;
+          this.state.breakevenArmed = false;
+          this.state.ratchetArmed = false;
+          this.state.dayPeakRet = Math.max(0, dayRet);
+          this.state.reentryNotBeforeMs = nowMs + 45 * 60_000;
+          this.persist();
+          this.logger.log(`[${this.profile.id}] Breakeven flat verified -> 45m cooldown before optional 2nd entry`);
+        }
+      } else if (shouldLockDay && !this.state.dayLocked) {
         this.state.dayLocked = true;
         this.state.dayLockReason = cb.reason;
         this.persist();
@@ -311,10 +344,11 @@ export class TradingBot {
       return;
     }
 
-    // Hold off new entries for the first 2 minutes after 00:00 UTC rollover or polite startup stagger
+    // Hold off new entries for the first 2 minutes after 00:00 UTC rollover, startup stagger, or breakeven cooldown
     if (cryptoPos.length === 0) {
       if (nowDate.getUTCHours() === 0 && nowDate.getUTCMinutes() < 2) return;
       if (this.entryNotBeforeMs > 0 && nowMs < this.entryNotBeforeMs) return;
+      if (this.state.reentryNotBeforeMs > 0 && nowMs < this.state.reentryNotBeforeMs) return;
     }
 
     // 6) Strategy decision
@@ -388,6 +422,7 @@ export class TradingBot {
       }
 
       if (decision.action === 'ENTER') {
+        this.state.entriesToday = (this.state.entriesToday ?? 0) + 1;
         this.state.stage =
           this.profile.scaleTrigger != null && decision.legs.length === 1 && allFilled ? 1 : 2;
         if (this.profile.assetMode === 'spot' && decision.legs[0]) {

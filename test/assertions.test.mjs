@@ -243,12 +243,12 @@ test('Bind nonce & order tag regex match Make.fun wire spec', () => {
   assert.match('mf1.a1b2c3d4.1798500001', ORDER_TAG_RE);
 });
 
-test('All 10 orthogonal strategy profiles produce valid bounded decisions', () => {
+test('All 16 strategy profiles (C1..C10 + P1..P6) produce valid bounded decisions', () => {
   const market = {
     perps: {
-      'ZEC-PERP.HYPERLIQUID': { symbol: 'ZEC-PERP.HYPERLIQUID', base: 'ZEC', markPx: 850, funding1h: 0.00015, dayVolUsd: 200e6, r15m: -0.002, r1h: -0.004, r4h: 0.025, r12h: 0.06, r24h: 0.08, r72h: 0.12, vol72: 0.06, eff12: 0.4, orbHi: 840, orbLo: 810, orbReady: true },
-      'UNI-PERP.HYPERLIQUID': { symbol: 'UNI-PERP.HYPERLIQUID', base: 'UNI', markPx: 4.8, funding1h: 0.00001, dayVolUsd: 20e6, r15m: 0.002, r1h: 0.003, r4h: -0.008, r12h: -0.02, r24h: 0.035, r72h: 0.02, vol72: 0.05, eff12: 0.35, orbHi: 4.75, orbLo: 4.6, orbReady: true },
-      'BTC-PERP.HYPERLIQUID': { symbol: 'BTC-PERP.HYPERLIQUID', base: 'BTC', markPx: 49200, funding1h: 0.00001, dayVolUsd: 2500e6, r15m: 0.001, r1h: 0.002, r4h: 0.005, r12h: 0.01, r24h: 0.015, r72h: 0.01, vol72: 0.02, eff12: 0.25, orbHi: 49100, orbLo: 48800, orbReady: true },
+      'ZEC-PERP.HYPERLIQUID': { symbol: 'ZEC-PERP.HYPERLIQUID', base: 'ZEC', markPx: 850, ema4: 855, ema12: 840, hi12h: 845, lo12h: 810, hi4h: 848, lo4h: 830, funding1h: 0.00015, dayVolUsd: 200e6, r15m: -0.002, r1h: -0.004, r4h: 0.025, r12h: 0.06, r24h: 0.08, r72h: 0.14, vol72: 0.06, volRatio: 1.4, eff12: 0.4, rs4: 0.02, orbHi: 840, orbLo: 810, orbReady: true },
+      'HYPE-PERP.HYPERLIQUID': { symbol: 'HYPE-PERP.HYPERLIQUID', base: 'HYPE', markPx: 67.5, ema4: 66.5, ema12: 66.0, hi12h: 67.0, lo12h: 64.5, hi4h: 67.1, lo4h: 65.8, funding1h: 0.00001, dayVolUsd: 210e6, r15m: 0.003, r1h: 0.006, r4h: 0.018, r12h: 0.02, r24h: 0.035, r72h: -0.02, vol72: 0.04, volRatio: 1.25, eff12: 0.35, rs4: 0.015, orbHi: 67.0, orbLo: 65.0, orbReady: true },
+      'BTC-PERP.HYPERLIQUID': { symbol: 'BTC-PERP.HYPERLIQUID', base: 'BTC', markPx: 49200, ema4: 49100, ema12: 49000, hi12h: 49500, lo12h: 48600, hi4h: 49300, lo4h: 48900, funding1h: 0.00001, dayVolUsd: 2500e6, r15m: 0.001, r1h: 0.002, r4h: 0.005, r12h: 0.01, r24h: 0.015, r72h: 0.01, vol72: 0.02, volRatio: 1.0, eff12: 0.25, rs4: 0, orbHi: 49100, orbLo: 48800, orbReady: true },
     },
     spots: {
       'BTC-USD': { symbol: 'BTC-USD', base: 'BTC', mid: 49200, spreadBps: 0.5, vol24Usd: 180e6, r1h: 0.002, r4h: 0.005, r24h: 0.015, rs24: 0, volRatio: 1.1 },
@@ -256,12 +256,12 @@ test('All 10 orthogonal strategy profiles produce valid bounded decisions', () =
     },
     priceMap: new Map([
       ['ZEC-PERP.HYPERLIQUID', 850],
-      ['UNI-PERP.HYPERLIQUID', 4.8],
+      ['HYPE-PERP.HYPERLIQUID', 67.5],
       ['BTC-PERP.HYPERLIQUID', 49200],
       ['VVV-USD', 38.0],
     ]),
   };
-  const now = new Date('2026-12-29T08:00:00Z');
+  const now = new Date('2026-12-31T14:00:00Z');
   for (const id of Object.keys(PROFILES)) {
     const p = getProfile(id);
     const dec = decideAction(p, market, { nowDate: now, openPositions: [], dayRet: 0, stage: 0 });
@@ -269,4 +269,71 @@ test('All 10 orthogonal strategy profiles produce valid bounded decisions', () =
     const totLev = dec.legs.reduce((a, b) => a + b.leverage, 0);
     assert.ok(totLev <= MAX_ALLOWED_LEVERAGE, `${id} leverage ${totLev} exceeded cap`);
   }
+});
+
+test('Podium-Striker breakeven shield allows 1st re-entry after 45m cooldown, locks on 2nd exit or hard SL', async () => {
+  // 1) Pure circuit-breaker check: breakeven_shield triggers with lockForDay=false for P1..P6
+  const beHit = evaluateDailyCircuitBreaker({
+    dayRet: 0.003,
+    dayPeakRet: 0.05,
+    ratchetArmed: false,
+    breakevenArmed: true,
+    profile: PROFILES.P1,
+    nowDate: new Date('2026-12-31T08:00:00Z'),
+  });
+  assert.equal(beHit.trigger, true);
+  assert.equal(beHit.lockForDay, false);
+  assert.match(beHit.reason, /breakeven_shield/);
+
+  // 2) Full bot tick: 1st breakeven exit flattens, does NOT lock day, sets 45m cooldown
+  let flattenedCount = 0;
+  let hasPos = true;
+  const mockClient = {
+    async getAccount() {
+      return { equity: '100300', domains: [{ domain: 'crypto_perp', domain_equity: '100300', maintenance_requirement: '10000' }] };
+    },
+    async getPositions() {
+      return hasPos
+        ? [{ symbol: 'ZEC-PERP.HYPERLIQUID', assetClass: 'crypto', signedQty: 200, absQty: 200, qtyText: '200', side: 'long', avgCost: 900, markPrice: 901 }]
+        : [];
+    },
+    async flattenAllPositions() {
+      flattenedCount += 1;
+      hasPos = false;
+      return { flattened: true, remaining: [] };
+    },
+  };
+  const bot = new TradingBot({
+    client: mockClient,
+    profile: PROFILES.P1,
+    commit8: 'deadbeef',
+    logger: { log() {}, warn() {}, error() {} },
+  });
+  bot.state.dayKey = '2026-12-31';
+  bot.state.dayOpenEquity = 100000;
+  bot.state.dayPeakRet = 0.052;
+  bot.state.breakevenArmed = true;
+  bot.state.entriesToday = 1;
+  bot.getMarketSnapshot = async () => ({
+    fetchedAt: Date.now(),
+    perps: {},
+    spots: {},
+    priceMap: new Map([['ZEC-PERP.HYPERLIQUID', 901]]),
+  });
+
+  const t0 = new Date('2026-12-31T08:00:00Z');
+  await bot.tick(t0);
+  assert.equal(flattenedCount, 1);
+  assert.equal(bot.state.dayLocked, false, '1st breakeven exit should leave day unlocked for 2nd entry');
+  assert.equal(bot.state.breakevenArmed, false);
+  assert.ok(bot.state.reentryNotBeforeMs >= t0.getTime() + 44 * 60_000);
+
+  // 3) 2nd breakeven exit (entriesToday=2) locks day cleanly!
+  hasPos = true;
+  bot.state.dayPeakRet = 0.055;
+  bot.state.breakevenArmed = true;
+  bot.state.entriesToday = 2;
+  bot.state.reentryNotBeforeMs = 0;
+  await bot.tick(new Date('2026-12-31T10:00:00Z'));
+  assert.equal(bot.state.dayLocked, true, '2nd breakeven exit must lock day');
 });

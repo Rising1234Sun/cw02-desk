@@ -150,6 +150,126 @@ export const PROFILES = {
     entryEndUtc: 21,
     minDayVolUsd: 18_000_000,
   },
+  P1: {
+    id: 'P1',
+    tier: 'podium_striker',
+    assetMode: 'perp',
+    mode: 'vol_king_surge_long',
+    probeLev: 2.8,
+    fullLev: 4.6,
+    scaleTrigger: 0.022,
+    dayTp: 0.32,
+    daySl: -0.045,
+    breakevenArm: 0.045,
+    breakevenFloor: 0.004,
+    allowSecondEntryOnBreakeven: true,
+    trailArm: 0.135,
+    trailDrop: 0.03,
+    trailFloor: 0.105,
+    entryStartUtc: 0,
+    entryEndUtc: 20,
+    minDayVolUsd: 25_000_000,
+  },
+  P2: {
+    id: 'P2',
+    tier: 'podium_striker',
+    assetMode: 'perp',
+    mode: 'vol_king_crash_short',
+    probeLev: 2.8,
+    fullLev: 4.6,
+    scaleTrigger: 0.022,
+    dayTp: 0.32,
+    daySl: -0.042,
+    breakevenArm: 0.045,
+    breakevenFloor: 0.004,
+    allowSecondEntryOnBreakeven: true,
+    trailArm: 0.135,
+    trailDrop: 0.03,
+    trailFloor: 0.105,
+    entryStartUtc: 0,
+    entryEndUtc: 20,
+    minDayVolUsd: 25_000_000,
+  },
+  P3: {
+    id: 'P3',
+    tier: 'podium_striker',
+    assetMode: 'perp',
+    mode: 'eu_us_orb',
+    probeLev: 2.8,
+    fullLev: 4.6,
+    scaleTrigger: 0.02,
+    dayTp: 0.30,
+    daySl: -0.045,
+    breakevenArm: 0.045,
+    breakevenFloor: 0.004,
+    allowSecondEntryOnBreakeven: true,
+    trailArm: 0.13,
+    trailDrop: 0.028,
+    trailFloor: 0.105,
+    entryStartUtc: 4,
+    entryEndUtc: 16,
+    minDayVolUsd: 20_000_000,
+  },
+  P4: {
+    id: 'P4',
+    tier: 'podium_striker',
+    assetMode: 'perp',
+    mode: 'range12h_breakout',
+    probeLev: 2.8,
+    fullLev: 4.6,
+    scaleTrigger: 0.022,
+    dayTp: 0.30,
+    daySl: -0.045,
+    breakevenArm: 0.045,
+    breakevenFloor: 0.004,
+    allowSecondEntryOnBreakeven: true,
+    trailArm: 0.13,
+    trailDrop: 0.03,
+    trailFloor: 0.105,
+    entryStartUtc: 0,
+    entryEndUtc: 15,
+    minDayVolUsd: 20_000_000,
+  },
+  P5: {
+    id: 'P5',
+    tier: 'podium_striker',
+    assetMode: 'perp',
+    mode: 'us_session_impulse',
+    probeLev: 2.8,
+    fullLev: 4.6,
+    scaleTrigger: 0.02,
+    dayTp: 0.30,
+    daySl: -0.045,
+    breakevenArm: 0.042,
+    breakevenFloor: 0.004,
+    allowSecondEntryOnBreakeven: true,
+    trailArm: 0.13,
+    trailDrop: 0.028,
+    trailFloor: 0.105,
+    entryStartUtc: 13,
+    entryEndUtc: 20,
+    minDayVolUsd: 20_000_000,
+  },
+  P6: {
+    id: 'P6',
+    tier: 'podium_striker',
+    assetMode: 'perp',
+    mode: 'laggard_expansion',
+    probeLev: 2.8,
+    fullLev: 4.55,
+    scaleTrigger: 0.022,
+    dayTp: 0.28,
+    daySl: -0.042,
+    breakevenArm: 0.042,
+    breakevenFloor: 0.004,
+    allowSecondEntryOnBreakeven: true,
+    trailArm: 0.12,
+    trailDrop: 0.026,
+    trailFloor: 0.095,
+    entryStartUtc: 0,
+    entryEndUtc: 20,
+    minDayVolUsd: 25_000_000,
+  },
 };
 
 export function getProfile(profileId) {
@@ -206,6 +326,18 @@ export function decideAction(profile, market, ctx) {
       const btcSpot = market.spots?.['BTC-USD'];
       if (btcSpot && btcSpot.r4h <= -0.03 && sp.r1h <= -0.015) {
         return { action: 'EXIT', legs: [], reason: 'spot_btc_crash_exit' };
+      }
+      // Resume partial spot entry top-up across 1-minute volume_cap windows
+      const equity = Number(ctx.equity ?? 0);
+      if (equity > 0 && dayRet > -0.015 && dayRet < profile.dayTp * 0.65 && !blockedSymbols.has(pos.symbol)) {
+        const curLev = (pos.absQty * sp.mid) / equity;
+        if (curLev > 0 && curLev < profile.fullLev * 0.82) {
+          return {
+            action: 'SCALE',
+            legs: [{ symbol: pos.symbol, side: 1, leverage: profile.fullLev }],
+            reason: `spot_topup_partial (cur=${curLev.toFixed(2)}x < target=${profile.fullLev.toFixed(2)}x)`,
+          };
+        }
       }
       return { action: 'HOLD', legs: [], reason: 'spot_hold_leader' };
     }
@@ -443,6 +575,115 @@ export function decideAction(profile, market, ctx) {
       action: 'ENTER',
       legs: [{ symbol: best.p.symbol, side: best.side, leverage: profile.probeLev }],
       reason: `defensive_2.5x ${best.p.base} ${best.side > 0 ? 'LONG' : 'SHORT'} (r72=${(best.p.r72h * 100).toFixed(1)}% r24=${(best.p.r24h * 100).toFixed(1)}%)`,
+    };
+  }
+
+  if (profile.mode === 'vol_king_surge_long') {
+    const top2 = [...liquid].sort((a, b) => b.vol72 - a.vol72).slice(0, 2);
+    const scored = [];
+    for (const p of top2) {
+      if (p.r24h > 0.02 && p.r4h > 0.005 && p.r1h > -0.004) {
+        scored.push({ score: p.vol72 * (p.r24h + 2 * p.r4h), p });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length === 0) {
+      return { action: 'HOLD', legs: [], reason: 'vol_king_surge_long_wait' };
+    }
+    const best = scored[0].p;
+    return {
+      action: 'ENTER',
+      legs: [{ symbol: best.symbol, side: 1, leverage: profile.probeLev }],
+      reason: `vol_king_surge_long ${best.base} (vol72=${(best.vol72 * 100).toFixed(1)}% r24=${(best.r24h * 100).toFixed(1)}% r4=${(best.r4h * 100).toFixed(1)}%)`,
+    };
+  }
+
+  if (profile.mode === 'vol_king_crash_short') {
+    const top2 = [...liquid].sort((a, b) => b.vol72 - a.vol72).slice(0, 2);
+    const scored = [];
+    for (const p of top2) {
+      const refEma = p.ema4 || p.ema12 || p.markPx;
+      const breakdown = p.r4h < -0.005 || (p.r72h > 0.12 && p.markPx < refEma * 0.996);
+      if (p.r1h < -0.003 && breakdown) {
+        scored.push({ score: p.vol72 * (Math.abs(p.r1h) * 3 + Math.max(0, p.r72h)), p });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length === 0) {
+      return { action: 'HOLD', legs: [], reason: 'vol_king_crash_short_wait' };
+    }
+    const best = scored[0].p;
+    return {
+      action: 'ENTER',
+      legs: [{ symbol: best.symbol, side: -1, leverage: profile.probeLev }],
+      reason: `vol_king_crash_short ${best.base} (vol72=${(best.vol72 * 100).toFixed(1)}% r1=${(best.r1h * 100).toFixed(1)}% r72=${(best.r72h * 100).toFixed(1)}%)`,
+    };
+  }
+
+  if (profile.mode === 'range12h_breakout') {
+    const scored = [];
+    for (const p of liquid) {
+      if (!(p.hi12h > p.lo12h && p.lo12h > 0)) continue;
+      if (p.markPx > p.hi12h * 1.002) {
+        scored.push({ score: p.vol72 * (1 + (p.volRatio || 1)), p, side: 1 });
+      } else if (p.markPx < p.lo12h * 0.998) {
+        scored.push({ score: p.vol72 * (1 + (p.volRatio || 1)), p, side: -1 });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length === 0) {
+      return { action: 'HOLD', legs: [], reason: 'no_12h_range_breakout' };
+    }
+    const best = scored[0];
+    return {
+      action: 'ENTER',
+      legs: [{ symbol: best.p.symbol, side: best.side, leverage: profile.probeLev }],
+      reason: `range12h_breakout ${best.p.base} ${best.side > 0 ? 'LONG' : 'SHORT'} (px=${best.p.markPx} r12=[${best.p.lo12h},${best.p.hi12h}])`,
+    };
+  }
+
+  if (profile.mode === 'us_session_impulse') {
+    const scored = [];
+    for (const p of liquid) {
+      if (!(p.hi4h > p.lo4h && p.lo4h > 0)) continue;
+      const rsWeight = Math.abs(p.rs4 ?? p.r4h) + 0.005;
+      if (p.markPx > p.hi4h * 1.0015 && p.r1h > 0.004) {
+        scored.push({ score: p.vol72 * rsWeight, p, side: 1 });
+      } else if (p.markPx < p.lo4h * 0.9985 && p.r1h < -0.004) {
+        scored.push({ score: p.vol72 * rsWeight, p, side: -1 });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length === 0) {
+      return { action: 'HOLD', legs: [], reason: 'no_us_impulse_breakout' };
+    }
+    const best = scored[0];
+    return {
+      action: 'ENTER',
+      legs: [{ symbol: best.p.symbol, side: best.side, leverage: profile.probeLev }],
+      reason: `us_session_impulse ${best.p.base} ${best.side > 0 ? 'LONG' : 'SHORT'} (r1=${(best.p.r1h * 100).toFixed(1)}% rs4=${((best.p.rs4 ?? 0) * 100).toFixed(1)}%)`,
+    };
+  }
+
+  if (profile.mode === 'laggard_expansion') {
+    const scored = [];
+    for (const p of liquid) {
+      if (p.r72h >= 0.06) continue;
+      if (p.r4h > 0.012 && p.r1h > 0.004 && (p.volRatio || 1) >= 1.05) {
+        scored.push({ score: p.vol72 * p.r4h * (p.volRatio || 1), p, side: 1 });
+      } else if (p.r4h < -0.012 && p.r1h < -0.004 && (p.volRatio || 1) >= 1.05) {
+        scored.push({ score: p.vol72 * Math.abs(p.r4h) * (p.volRatio || 1), p, side: -1 });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length === 0) {
+      return { action: 'HOLD', legs: [], reason: 'no_laggard_expansion' };
+    }
+    const best = scored[0];
+    return {
+      action: 'ENTER',
+      legs: [{ symbol: best.p.symbol, side: best.side, leverage: profile.probeLev }],
+      reason: `laggard_expansion ${best.p.base} ${best.side > 0 ? 'LONG' : 'SHORT'} (r72=${(best.p.r72h * 100).toFixed(1)}% r4=${(best.p.r4h * 100).toFixed(1)}%)`,
     };
   }
 
