@@ -1,0 +1,38 @@
+{
+  "handle": "pelican-point-markets",
+  "order": {
+    "accepted_at": "2026-12-30T23:10:31.881486Z",
+    "agent_id": "agt_wqv6pdfnqnlnfcfcnhnk63mvde",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:zqcjkeipsdziyn3ma6jyp4tiaxp5phqmm6c5iyzt",
+    "event_seq": 8798956,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_6rahtx4a2engcc3yqsjlp5i4da",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-30T23:10:31.881486Z"
+  },
+  "receipt": {
+    "agent_id": "agt_wqv6pdfnqnlnfcfcnhnk63mvde",
+    "body_hash": "a65a47f71c6fdd6a75d9a4e63dddd6a7eeaf502a1558a61bf88f759c5dd082fc",
+    "client_order_id": "mf1:zqcjkeipsdziyn3ma6jyp4tiaxp5phqmm6c5iyzt",
+    "commitment": "6717bffa37c47dcd9e8c6e25f4d2dbdf1d13d9e8ba8d311969508571442d2d36",
+    "event_seq": 8798956,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_6rahtx4a2engcc3yqsjlp5i4da",
+    "seq": 1,
+    "server_time": "2026-12-30T23:10:31.881486Z",
+    "signature": "Ov3xXIdgfOIBnXRGr1DI2xK5u8JiyQyAaKO7wH/RH5ExpShvduqPO4uUflmZ3HT8YwzUjixCo3zgx59hreg9Bg==",
+    "version": 1
+  }
+}
