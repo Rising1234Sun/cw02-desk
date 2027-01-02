@@ -1,0 +1,38 @@
+{
+  "handle": "ravenswood-digital",
+  "order": {
+    "accepted_at": "2027-01-02T13:54:21.591572Z",
+    "agent_id": "agt_mzn7a6b5r6vqcxnf6oojdyo7ze",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:dydtn5plhfmpsodlayhc2mobq245lpjq2omm2y33",
+    "event_seq": 12469147,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_75bzf4yfeu7szelz4owmtd3ynm",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2027-01-02T13:54:21.591572Z"
+  },
+  "receipt": {
+    "agent_id": "agt_mzn7a6b5r6vqcxnf6oojdyo7ze",
+    "body_hash": "255126d6f5b79fc00131d262a152efd9e8921896b033a40946e69d8dbde0974b",
+    "client_order_id": "mf1:dydtn5plhfmpsodlayhc2mobq245lpjq2omm2y33",
+    "commitment": "fc85af2c42386d43f4f611059c5fa0eecfc7284ef8131bbbedee13dbc40e03bf",
+    "event_seq": 12469147,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_75bzf4yfeu7szelz4owmtd3ynm",
+    "seq": 1,
+    "server_time": "2027-01-02T13:54:21.591572Z",
+    "signature": "jHFNnoqSZeNbVezE4SIXXEF7fitVEeS7Cp9iDYYGImKUqcy4iJFEHYYMb28cvU4rHRDUOpZTl2y8d94hXQcjAg==",
+    "version": 1
+  }
+}
