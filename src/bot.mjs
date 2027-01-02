@@ -431,11 +431,15 @@ export class TradingBot {
       if (decision.action === 'ENTER') {
         this.state.entriesToday = (this.state.entriesToday ?? 0) + 1;
         this.state.stage =
-          this.profile.scaleTrigger != null && decision.legs.length === 1 && allFilled ? 1 : 2;
+          this.profile.scaleTrigger != null && decision.legs.length === 1 ? 1 : 2;
         if (this.profile.assetMode === 'spot' && decision.legs[0]) {
           this.state.spotPeakPrice = market.priceMap.get(decision.legs[0].symbol) ?? 0;
         }
-      } else if (decision.action === 'SCALE' && allFilled) {
+      } else if (
+        decision.action === 'SCALE' &&
+        allFilled &&
+        String(decision.reason || '').startsWith('probe_confirmed_scale')
+      ) {
         this.state.stage = 2;
       }
       this.persist();

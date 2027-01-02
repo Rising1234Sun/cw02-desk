@@ -288,6 +288,98 @@ export const PROFILES = {
     entryEndUtc: 20,
     minDayVolUsd: 25_000_000,
   },
+  Q1: {
+    id: 'Q1',
+    tier: 'podium_striker',
+    assetMode: 'perp',
+    mode: 'sprint_vol_long',
+    probeLev: 2.8,
+    fullLev: 4.6,
+    scaleTrigger: 0.018,
+    dayTp: 0.35,
+    daySl: -0.045,
+    breakevenArm: 0.04,
+    breakevenFloor: 0.005,
+    allowSecondEntryOnBreakeven: true,
+    midArm: 0.085,
+    midDrop: 0.028,
+    midFloor: 0.055,
+    trailArm: 0.14,
+    trailDrop: 0.03,
+    trailFloor: 0.11,
+    entryStartUtc: 0,
+    entryEndUtc: 21,
+    minDayVolUsd: 20_000_000,
+  },
+  Q2: {
+    id: 'Q2',
+    tier: 'podium_striker',
+    assetMode: 'perp',
+    mode: 'sprint_vol_short',
+    probeLev: 2.8,
+    fullLev: 4.6,
+    scaleTrigger: 0.018,
+    dayTp: 0.35,
+    daySl: -0.042,
+    breakevenArm: 0.04,
+    breakevenFloor: 0.005,
+    allowSecondEntryOnBreakeven: true,
+    midArm: 0.085,
+    midDrop: 0.028,
+    midFloor: 0.055,
+    trailArm: 0.14,
+    trailDrop: 0.03,
+    trailFloor: 0.11,
+    entryStartUtc: 0,
+    entryEndUtc: 21,
+    minDayVolUsd: 20_000_000,
+  },
+  Q3: {
+    id: 'Q3',
+    tier: 'podium_striker',
+    assetMode: 'perp',
+    mode: 'sprint_mom_leader',
+    probeLev: 2.8,
+    fullLev: 4.6,
+    scaleTrigger: 0.018,
+    dayTp: 0.32,
+    daySl: -0.045,
+    breakevenArm: 0.04,
+    breakevenFloor: 0.005,
+    allowSecondEntryOnBreakeven: true,
+    midArm: 0.085,
+    midDrop: 0.028,
+    midFloor: 0.055,
+    trailArm: 0.14,
+    trailDrop: 0.03,
+    trailFloor: 0.11,
+    entryStartUtc: 0,
+    entryEndUtc: 21,
+    minDayVolUsd: 20_000_000,
+  },
+  Q4: {
+    id: 'Q4',
+    tier: 'podium_striker',
+    assetMode: 'perp',
+    mode: 'sprint_rs_breakout',
+    probeLev: 2.8,
+    fullLev: 4.55,
+    scaleTrigger: 0.018,
+    dayTp: 0.32,
+    daySl: -0.042,
+    breakevenArm: 0.04,
+    breakevenFloor: 0.005,
+    allowSecondEntryOnBreakeven: true,
+    midArm: 0.085,
+    midDrop: 0.028,
+    midFloor: 0.055,
+    trailArm: 0.14,
+    trailDrop: 0.03,
+    trailFloor: 0.11,
+    entryStartUtc: 0,
+    entryEndUtc: 21,
+    minDayVolUsd: 20_000_000,
+  },
 };
 
 export function getProfile(profileId) {
@@ -702,6 +794,97 @@ export function decideAction(profile, market, ctx) {
       action: 'ENTER',
       legs: [{ symbol: best.p.symbol, side: best.side, leverage: profile.probeLev }],
       reason: `laggard_expansion ${best.p.base} ${best.side > 0 ? 'LONG' : 'SHORT'} (r72=${(best.p.r72h * 100).toFixed(1)}% r4=${(best.p.r4h * 100).toFixed(1)}%)`,
+    };
+  }
+
+  if (profile.mode === 'sprint_vol_long') {
+    const top4 = [...liquid].sort((a, b) => b.vol72 - a.vol72).slice(0, 4);
+    const scored = [];
+    for (const p of top4) {
+      const refEma = p.ema4 || p.ema12 || p.markPx;
+      if (p.r1h > 0.002 || p.markPx > refEma * 1.001) {
+        const mom = Math.max(0.002, p.r1h * 2 + Math.max(0, p.r4h) + (p.markPx / refEma - 1));
+        scored.push({ score: p.vol72 * mom, p });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length === 0) {
+      return { action: 'HOLD', legs: [], reason: 'sprint_vol_long_wait' };
+    }
+    const best = scored[0].p;
+    return {
+      action: 'ENTER',
+      legs: [{ symbol: best.symbol, side: 1, leverage: profile.probeLev }],
+      reason: `sprint_vol_long ${best.base} (vol72=${(best.vol72 * 100).toFixed(1)}% r1=${(best.r1h * 100).toFixed(1)}% r4=${(best.r4h * 100).toFixed(1)}%)`,
+    };
+  }
+
+  if (profile.mode === 'sprint_vol_short') {
+    const top4 = [...liquid].sort((a, b) => b.vol72 - a.vol72).slice(0, 4);
+    const scored = [];
+    for (const p of top4) {
+      const refEma = p.ema4 || p.ema12 || p.markPx;
+      if (p.r1h < -0.002 || p.markPx < refEma * 0.999) {
+        const mom = Math.max(0.002, Math.abs(Math.min(0, p.r1h)) * 2 + Math.abs(Math.min(0, p.r4h)) + (1 - p.markPx / refEma));
+        scored.push({ score: p.vol72 * mom, p });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length === 0) {
+      return { action: 'HOLD', legs: [], reason: 'sprint_vol_short_wait' };
+    }
+    const best = scored[0].p;
+    return {
+      action: 'ENTER',
+      legs: [{ symbol: best.symbol, side: -1, leverage: profile.probeLev }],
+      reason: `sprint_vol_short ${best.base} (vol72=${(best.vol72 * 100).toFixed(1)}% r1=${(best.r1h * 100).toFixed(1)}% r4=${(best.r4h * 100).toFixed(1)}%)`,
+    };
+  }
+
+  if (profile.mode === 'sprint_mom_leader') {
+    const scored = [];
+    for (const p of liquid) {
+      const refEma = p.ema4 || p.ema12 || p.markPx;
+      if (p.r4h > 0.006 && p.r1h > 0.001 && p.markPx >= refEma * 0.999) {
+        scored.push({ score: p.vol72 * (p.r4h + p.r1h * 2), p, side: 1 });
+      } else if (p.r4h < -0.006 && p.r1h < -0.001 && p.markPx <= refEma * 1.001) {
+        scored.push({ score: p.vol72 * (Math.abs(p.r4h) + Math.abs(p.r1h) * 2), p, side: -1 });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length === 0) {
+      return { action: 'HOLD', legs: [], reason: 'sprint_mom_leader_wait' };
+    }
+    const best = scored[0];
+    return {
+      action: 'ENTER',
+      legs: [{ symbol: best.p.symbol, side: best.side, leverage: profile.probeLev }],
+      reason: `sprint_mom_leader ${best.p.base} ${best.side > 0 ? 'LONG' : 'SHORT'} (r4=${(best.p.r4h * 100).toFixed(1)}% r1=${(best.p.r1h * 100).toFixed(1)}%)`,
+    };
+  }
+
+  if (profile.mode === 'sprint_rs_breakout') {
+    const scored = [];
+    for (const p of liquid) {
+      const rs4 = p.rs4 ?? p.r4h;
+      const vr = p.volRatio || 1;
+      const hiBreak = p.hi4h > 0 && p.markPx > p.hi4h * 0.999;
+      const loBreak = p.lo4h > 0 && p.markPx < p.lo4h * 1.001;
+      if ((hiBreak || p.markPx > (p.ema12 || p.markPx) * 1.003) && rs4 > 0.003 && p.r1h > 0 && vr >= 0.95) {
+        scored.push({ score: p.vol72 * (rs4 + 0.005) * vr, p, side: 1 });
+      } else if ((loBreak || p.markPx < (p.ema12 || p.markPx) * 0.997) && rs4 < -0.003 && p.r1h < 0 && vr >= 0.95) {
+        scored.push({ score: p.vol72 * (Math.abs(rs4) + 0.005) * vr, p, side: -1 });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    if (scored.length === 0) {
+      return { action: 'HOLD', legs: [], reason: 'sprint_rs_breakout_wait' };
+    }
+    const best = scored[0];
+    return {
+      action: 'ENTER',
+      legs: [{ symbol: best.p.symbol, side: best.side, leverage: profile.probeLev }],
+      reason: `sprint_rs_breakout ${best.p.base} ${best.side > 0 ? 'LONG' : 'SHORT'} (rs4=${((best.p.rs4 ?? 0) * 100).toFixed(1)}% vr=${(best.p.volRatio || 1).toFixed(2)})`,
     };
   }
 

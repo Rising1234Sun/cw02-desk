@@ -394,10 +394,66 @@ test('3-rung monotonic profit ratchet prevents +8%..+13% profit giveback while p
   assert.equal(rung3Hit.lockForDay, true);
   assert.match(rung3Hit.reason, /ratchet_stop/);
 
-  // Monotonic boundary check across all P1..P6: midArm -> trailArm has no negative cliff
-  for (const id of ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']) {
+  // Monotonic boundary check across all P1..P6 and Q1..Q4: midArm -> trailArm has no negative cliff
+  for (const id of ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'Q1', 'Q2', 'Q3', 'Q4']) {
     const p = PROFILES[id];
     assert.ok(p.breakevenArm < p.midArm && p.midArm < p.trailArm && p.trailArm < p.dayTp, `${id} rungs not monotonic`);
     assert.ok(p.breakevenFloor < p.midFloor && p.midFloor < p.trailFloor, `${id} floors not monotonic`);
   }
+});
+
+test('Probe stage stays 1 across partial ENTER and topup_partial_fill SCALE, only advancing to 2 on probe_confirmed_scale', async () => {
+  let fillMode = 'partial';
+  let posQty = 0;
+  let eqVal = 100000;
+  const mockClient = {
+    async getAccount() {
+      return { equity: String(eqVal), domains: [{ domain: 'crypto_perp', domain_equity: String(eqVal), maintenance_requirement: '5000' }] };
+    },
+    async getPositions() {
+      return posQty > 0
+        ? [{ symbol: 'ZEC-PERP.HYPERLIQUID', assetClass: 'crypto', signedQty: posQty, absQty: posQty, qtyText: String(posQty), side: 'long', avgCost: 1000, markPrice: 1000 }]
+        : [];
+    },
+    async executeChunkedDelta({ targetSignedQty }) {
+      if (fillMode === 'partial') {
+        posQty = targetSignedQty * 0.4;
+        return { ok: false, filledChunks: 1, ordersPlaced: 2 };
+      }
+      posQty = targetSignedQty;
+      return { ok: true, filledChunks: 2, ordersPlaced: 2 };
+    },
+  };
+  const bot = new TradingBot({
+    client: mockClient,
+    profile: PROFILES.Q1,
+    commit8: 'deadbeef',
+    logger: { log() {}, warn() {}, error() {} },
+  });
+  bot.state.dayKey = '2027-01-02';
+  bot.state.dayOpenEquity = 100000;
+  bot.getMarketSnapshot = async () => ({
+    fetchedAt: Date.now(),
+    perps: {
+      'ZEC-PERP.HYPERLIQUID': { symbol: 'ZEC-PERP.HYPERLIQUID', base: 'ZEC', markPx: 1000, ema4: 990, ema12: 980, hi4h: 995, lo4h: 970, hi12h: 995, lo12h: 950, funding1h: 0, dayVolUsd: 200e6, r15m: 0.004, r1h: 0.01, r4h: 0.03, r12h: 0.05, r24h: 0.08, r72h: 0.12, vol72: 0.06, volRatio: 1.5, eff12: 0.4, rs4: 0.02, orbHi: 990, orbLo: 970, orbReady: true },
+    },
+    spots: {},
+    priceMap: new Map([['ZEC-PERP.HYPERLIQUID', 1000]]),
+  });
+
+  // 1) Partial ENTER on volume_cap must remain stage=1 (NOT jump to stage=2!)
+  await bot.tick(new Date('2027-01-02T14:00:00Z'));
+  assert.equal(bot.state.stage, 1, 'Partial probe ENTER must stay stage=1');
+
+  // 2) Completing topup_partial_fill to 2.8x probe must ALSO stay stage=1!
+  fillMode = 'full';
+  await bot.tick(new Date('2027-01-02T14:02:00Z'));
+  assert.equal(bot.state.stage, 1, 'topup_partial_fill must NOT promote to stage=2 before scaleTrigger');
+  assert.ok(Math.abs((posQty * 1000) / 100000 - 2.8) < 0.05, 'Position must top up to probeLev 2.8x, not fullLev 4.6x');
+
+  // 3) Once dayRet >= +1.8% (scaleTrigger), probe_confirmed_scale promotes stage to 2 and scales to 4.6x!
+  eqVal = 102000;
+  await bot.tick(new Date('2027-01-02T14:05:00Z'));
+  assert.equal(bot.state.stage, 2, 'probe_confirmed_scale must advance stage to 2');
+  assert.ok(Math.abs((posQty * 1000) / 102000 - 4.6) < 0.05, 'Confirmed scale must expand to fullLev 4.6x');
 });
