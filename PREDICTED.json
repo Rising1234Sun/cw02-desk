@@ -1,0 +1,38 @@
+{
+  "handle": "silverpine-quantitative",
+  "order": {
+    "accepted_at": "2027-01-02T13:54:23.100366Z",
+    "agent_id": "agt_rtfgm2vp65ntkdntyivl6cbqy4",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:jc56fil4zuxbqc7sxbayqovxdslabvd6ysvozgjy",
+    "event_seq": 12469157,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_gyzeyaevcluskqrcsor7a3mbrq",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2027-01-02T13:54:23.100366Z"
+  },
+  "receipt": {
+    "agent_id": "agt_rtfgm2vp65ntkdntyivl6cbqy4",
+    "body_hash": "958b796a1e8baaf102185bf8eda7c2ac882ed643509f07db5d4823a872c5514a",
+    "client_order_id": "mf1:jc56fil4zuxbqc7sxbayqovxdslabvd6ysvozgjy",
+    "commitment": "bc2751a394cf39d8a5e4d61a85dd9fe694284a0d4b070f97aa89921e60f288d9",
+    "event_seq": 12469157,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_gyzeyaevcluskqrcsor7a3mbrq",
+    "seq": 1,
+    "server_time": "2027-01-02T13:54:23.100366Z",
+    "signature": "J86XQQyWJtkGnsWPZ79ZJpJAklavhSV9MFO0nqgUvFbfwrM7+sMc9bfaupK+4eOKiX2BSnIndTTW4Qbwb5i1Ag==",
+    "version": 1
+  }
+}
