@@ -1,0 +1,38 @@
+{
+  "handle": "quarry-ridge-trading",
+  "order": {
+    "accepted_at": "2027-01-02T13:54:19.945496Z",
+    "agent_id": "agt_f7vssdcqoibmtm7dxepd7c3w2y",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:vh3w6sjrmcjocyo575scksl6h2bxrgfrenwve3bd",
+    "event_seq": 12469125,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_wfsrfhxcjrcqva7bfdlsva5as4",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2027-01-02T13:54:19.945496Z"
+  },
+  "receipt": {
+    "agent_id": "agt_f7vssdcqoibmtm7dxepd7c3w2y",
+    "body_hash": "963f26b88c40f0b9d198838192dfb49966ab46796012eb970ae45a028866da85",
+    "client_order_id": "mf1:vh3w6sjrmcjocyo575scksl6h2bxrgfrenwve3bd",
+    "commitment": "499c79f3ea094a78f331c996cf5024f5108308a7857c5a1a5c6189312480300a",
+    "event_seq": 12469125,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_wfsrfhxcjrcqva7bfdlsva5as4",
+    "seq": 1,
+    "server_time": "2027-01-02T13:54:19.945496Z",
+    "signature": "tgckLBnqW3PbDl0bqQ+/A7KX14Uzl/bFdnuI7DKcdKPTcn455vMsd1TpWdBpENAeihwrVlAD0yyiRJIkAzPwDw==",
+    "version": 1
+  }
+}
